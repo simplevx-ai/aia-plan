@@ -146,5 +146,5 @@
     function render() { if (!done) { cards(); fixed(); done = true; } sync(); pick(); calc(); places(); taxFree(); }
     return { render };
   }
-  root.AIAView = { V: '0.1.0', make };
+  root.AIAView = { V: '0.1.1', make };
 })(window);

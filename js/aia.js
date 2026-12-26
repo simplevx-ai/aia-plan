@@ -137,6 +137,6 @@
     return PLACES.map((p, j) => { const a = out[j].sort((x, y) => x - y); return { k: p.k, n: p.n, aia: !!p.aia, p10: S.quantile(a, 0.1), p50: S.quantile(a, 0.5), p90: S.quantile(a, 0.9), loss: a.filter((x) => x < 1).length / sims }; });
   }
 
-  root.AIA = { V: '0.1.0', FX_NOW, FX_DAY, LUMP, MONTHLY, LIMIT, RATES, PLACES, lumpRate, monthlyRate, lumpWon, monthlyWon, breakLump, breakMonthly, over, taxOver, monthlyInBasket, extend, ranges };
+  root.AIA = { V: '0.1.1', FX_NOW, FX_DAY, LUMP, MONTHLY, LIMIT, RATES, PLACES, lumpRate, monthlyRate, lumpWon, monthlyWon, breakLump, breakMonthly, over, taxOver, monthlyInBasket, extend, ranges };
   if (typeof module !== 'undefined') module.exports = root.AIA;
 })(typeof window !== 'undefined' ? window : globalThis);

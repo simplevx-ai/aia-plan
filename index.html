@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko" data-v="0.1.0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c2b33">
+<meta name="robots" content="noindex, nofollow">
+<title>AIA 상품플랜</title>
+<!-- 비밀번호 화면 --><script src="gate.js"></script><script>window.DANDI_GATE||(function(){var n=9;try{var c=+sessionStorage.getItem('dandi-try')||0;sessionStorage.setItem('dandi-try',c+1);n=c}catch(e){}var a=n<3&&navigator.onLine!==false;if(!a)try{sessionStorage.removeItem('dandi-try')}catch(e){}document.write('<div style="padding:24px;font:18px/1.6 sans-serif;word-break:keep-all">'+(a?'인터넷이 느려요. 다시 불러오고 있어요…':'인터넷이 약해서 화면을 받지 못했어요.<br><button onclick="location.reload()" style="margin-top:12px;min-height:52px;padding:0 22px;border:0;border-radius:12px;background:#0b1f4b;color:#fff;font:inherit;font-weight:700">다시 불러오기</button>')+'</div><plaintext hidden>');if(a)setTimeout(function(){location.reload()},1500*(n+1))})()</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/app.css?v=0.1.0">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="icons/icon-192.png" width="30" height="30" alt=""><b>AIA 상품플랜</b> <span class="ver" id="ver"></span></div>
+  <p class="notice">AIA 달러연금 두 가지를 환율·세금까지 넣어 예금·국채·주식·금과 견줘 보는 <b>개인 공부용</b> 계산기입니다. AIA생명 공식 자료가 아니고, 가입을 권하는 글이 아닙니다.</p>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab on" data-tab="aia">💵 AIA</button>
+  <button class="tab" data-tab="plan">🧭 10억 플랜</button>
+  <button class="tab" data-tab="my">✏️ 내 숫자</button>
+  <button class="tab" data-tab="cmp">⚖️ 비교</button>
+  <button class="tab" data-tab="fut">📈 앞으로</button>
+  <button class="tab" data-tab="past">🕰️ 과거</button>
+  <button class="tab" data-tab="asset">🧱 자산</button>
+  <button class="tab" data-tab="tax">🧾 세금</button>
+  <button class="tab" data-tab="info">ℹ️ 설명</button>
+</nav>
+
+<main>
+  <p class="warnrow" id="saveBad" hidden>이 브라우저는 저장이 막혀 있어, 닫으면 넣은 숫자가 사라집니다. ‘내 숫자’ 탭 맨 아래에서 복사해 두세요.</p>
+  <!-- 💵 AIA -->
+  <section id="tab-aia">
+    <div class="hero">
+      <h1>달러연금 두 가지, 10년 뒤 얼마가 될까</h1>
+      <p>고객용 안내장과 AIA 채널 글의 숫자입니다. 2026년 12월 16~31일 이율, 40세 남자 예시.</p>
+    </div>
+    <div class="duo" id="aiaCards"></div>
+
+    <div class="card">
+      <h2>💱 환율까지 넣어 계산하기</h2>
+      <div class="row2 tight">
+        <label class="fld">한 번에 넣을 돈 <span class="muted">(만 원)</span><input data-z="won" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label class="fld">달마다 넣을 돈 <span class="muted">(달러, 5년)</span><input data-z="usd" type="number" min="0" step="any" inputmode="decimal"><span class="under muted" id="usdWon"></span></label>
+        <label class="fld">살 때 환율 <span class="muted">(1달러, 원)</span><input data-z="fx0" type="number" min="100" step="any" inputmode="decimal"></label>
+        <label class="fld">10년 뒤 환율 <span class="muted">(1달러, 원)</span><input data-z="fx1" type="number" min="100" step="any" inputmode="decimal"></label>
+      </div>
+      <button class="link" type="button" id="fxNow">살 때 환율을 12월 24일 1,335원으로</button>
+      <p class="small down" id="zMsg" role="status"></p>
+      <span class="lbl gap">10년 뒤 환율 골라 보기</span>
+      <div class="chips" id="fxChips"></div>
+      <details class="more">
+        <summary><b>받는 방법·보너스·수수료·부부</b></summary>
+        <span class="lbl">한 번에 넣기: 받는 방법</span>
+        <div class="chips" id="typeChips"></div>
+        <span class="lbl gap">5년 나눠 넣기: 어디까지 받는다고 볼까</span>
+        <div class="chips" id="caseChips"></div>
+        <span class="lbl gap">비과세 한도</span>
+        <div class="chips" id="whoChips"></div>
+        <div class="row2"><label class="fld">환전 수수료 <span class="muted">(%, 살 때·팔 때 한 번씩)</span><input data-z="fee" type="number" min="0" max="10" step="any" inputmode="decimal"></label></div>
+      </details>
+      <div class="duo in" id="aiaRes" aria-live="polite"></div>
+      <div id="aiaWarn"></div>
+      <p class="small muted">나눠 넣기는 환율이 10년에 걸쳐 고르게 움직인다고 보고, 처음 5년 동안 달마다 그때 환율로 달러를 삽니다.</p>
+    </div>
+
+    <div class="card">
+      <h2>10년 뒤 환율마다 받는 돈</h2>
+      <table class="fxt" id="aiaFx"></table>
+      <p class="small muted">위는 받는 돈, 아래는 넣은 돈과의 차이입니다. 지난 26년 동안 달 마지막 환율은 903원에서 1,549원 사이였습니다.</p>
+    </div>
+
+    <div class="card">
+      <h2>⚖️ 같은 돈을 다른 곳에 두면</h2>
+      <div class="chips" id="cmpMode"></div>
+      <p class="small" id="cmpHow"></p>
+      <div id="placeBars"></div>
+      <p class="small muted">굵은 띠는 10번 중 8번 들어가는 폭, 까만 선은 가운데 값, 점선은 넣은 돈입니다. 2001~2026년 실제 해를 섞어 본 값이고 앞날을 맞히는 숫자가 아닙니다. 주식·금은 ‘조심스럽게’ 낮춰 본 평균을 씁니다. 미국 국채는 이자가 고르게 붙고 팔 때 값이 그대로라고 본 어림값입니다. 위에 환전 수수료를 넣으면 AIA와 미국 국채에서 똑같이 뺍니다.</p>
+      <div class="scroll">
+        <table class="cond">
+          <thead><tr><th>견줄 것</th><th>AIA 한 번에</th><th>AIA 5년 나눠</th><th>미국 국채 10년</th><th>정기예금</th></tr></thead>
+          <tbody>
+            <tr><td>정해진 것</td><td>달러로 164.7%</td><td>달러로 120%, 그 위는 이율·보너스에 달림</td><td>달러 이자 연 5.0%쯤 (만기까지)</td><td>1년 이자만. 해마다 금리가 바뀜</td></tr>
+            <tr><td>환율</td><td>오르면 더 벌고 내리면 줄어듦</td><td>같음. 5년에 나눠 사서 조금 고르게 됨</td><td>같음</td><td>상관없음</td></tr>
+            <tr><td>번 돈 세금</td><td>10년·한 사람 1억 원까지 0원</td><td>10년·한 사람 월 150만 원까지 0원</td><td>이자 15.4%</td><td>이자 15.4%</td></tr>
+            <tr><td>중간에 꺼내면</td><td>최대 20% 깎이고 비용도 빠짐</td><td>5년에 50%, 7년부터 낸 돈만큼</td><td>그날 시세로 팔 수 있음</td><td>이자를 거의 못 받음. 원금은 그대로</td></tr>
+            <tr><td>회사가 망하면</td><td>보험사마다 1억 원까지 보호</td><td>같음 (둘을 합쳐 1억 원)</td><td>미국 정부가 갚음</td><td>은행마다 1억 원까지 보호</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="btn block" type="button" id="toBasket">🧭 10억을 나눌 때 이 상품을 넣으면? 바구니로 보기</button>
+    </div>
+
+    <div class="card">
+      <h2>🧾 내 숫자는 비과세 한도 안일까</h2>
+      <div id="freeBox"></div>
+      <p class="small muted">한도 안이면 번 돈이 금융소득종합과세(2,000만 원)에도 안 들어갑니다. 정부가 한도를 일시납 8천만 원·월 120만 원으로 줄이는 방안을 검토한다는 보도가 있으니(대한금융신문 2026-07-23, 정해진 것 아님) 가입 전에 다시 확인하세요.</p>
+    </div>
+
+    <div class="card">
+      <h2>📄 안내장에 적힌 숫자</h2>
+      <h3>한 번에 넣기 (일시납 $70,000, 60세 연금 시작)</h3>
+      <table class="leaf" id="leafA"></table>
+      <p class="small muted">10년형 연금강화형을 그대로 두었다가 연금으로 받으면, 연금이 시작될 때 처음 넣은 돈의 5%를 더 얹어 줍니다(15년 안에 시작하면 2%). 20년형은 10%입니다.</p>
+      <h3>5년 나눠 넣기 (월 $700, 70세 연금 시작)</h3>
+      <table class="leaf" id="leafB"></table>
+      <p class="small muted">지금 이율이 끝까지 이어진다고 본 표입니다. 이 표의 이율은 안내 글 안에 5.31%와 5.21%가 함께 적혀 있어 가입 전 확인이 필요합니다.</p>
+    </div>
+
+    <div class="card">
+      <h2>✂️ 중간에 깨면 얼마나 줄까</h2>
+      <div class="duo in">
+        <div><h3>한 번에 넣기</h3><table class="leaf" id="earlyA"></table><p class="small muted">바로 앞 판(Ⅱ)의 공식 요약서 예시입니다(이율 4.94%, 연금강화형). 지금 판의 해마다 숫자는 확인하지 못했으니 흐름만 보세요.</p></div>
+        <div><h3>5년 나눠 넣기</h3><table class="leaf" id="earlyB"></table><p class="small muted">이율이 아무리 떨어져도 지켜 주는 비율입니다. 첫해에 깨면 거의 못 돌려받습니다.</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>꼭 알아 둘 것</h2>
+      <ul class="easy">
+        <li><b>확정은 달러 기준입니다.</b> 164.7%도 원화로는 환율에 따라 늘거나 줍니다.</li>
+        <li><b>150.6%는 가장 좋을 때입니다.</b> 이율이 달마다 바뀌고 보너스에는 조건이 있습니다. 약속된 바닥은 120%입니다.</li>
+        <li>외화보험은 환율로 돈을 버는 상품이 아니고, 예금이나 적금도 아닙니다. 보험 비용이 빠집니다.</li>
+        <li>10년 되는 날 깨서 받는 돈입니다. 그대로 두면 그 뒤로는 그때 이율로 불어납니다.</li>
+        <li>나이·성별·넣는 돈이 다르면 숫자가 달라집니다. 이율도 보름이나 한 달마다 바뀝니다. 가입 전에 내 이름으로 된 설계서를 받아 보세요.</li>
+        <li>가장 적게 넣을 수 있는 돈은 한 번에 $15,000(앞 판 기준), 나눠 넣기는 월 $150입니다.</li>
+      </ul>
+      <p class="small muted">출처: 고객용 안내장(COM-2026-12-0058), <a href="https://pf.kakao.com/_ixmtfG/115608236" target="_blank" rel="noopener noreferrer">AIA생명 GA 카카오톡 채널 글</a>(2026.12 하반월, 판매인 교육용이라고 적혀 있음), AIA생명 홈페이지 상품요약서(2026-01-01), 미국 연준 발표(2026-12-09), 조선비즈 환율(2026-12-24).</p>
+    </div>
+  </section>
+
+  <!-- 🧭 플랜 -->
+  <section id="tab-plan" hidden>
+    <div class="card">
+      <div class="nowgrid" id="nowgrid"></div>
+      <p class="small muted" id="nowfoot"></p>
+    </div>
+    <div class="card">
+      <span class="lbl">바구니 고르기</span>
+      <div class="chips" id="planChips"></div>
+      <p class="pdesc" id="planDesc"></p>
+      <div class="row2">
+        <label class="fld">가진 돈 <span class="muted">(억 원)</span><input data-n="total" type="number" min="0.0001" step="any" inputmode="decimal"></label>
+        <label class="fld">한 달 생활비로 꺼내 쓸 돈 <span class="muted">(만 원, 오늘 돈)</span><input data-n="wd" type="number" min="0" step="any" inputmode="decimal"></label>
+      </div>
+      <p class="small" id="flowLine"></p>
+      <button class="btn block" type="button" data-go="my">✏️ 나이·연금·목표·세금까지 내 숫자 넣기</button>
+    </div>
+
+    <div class="card" id="mixCard">
+      <h2>나눠 담기</h2>
+      <div class="stack" id="stack"></div>
+      <div id="mixRows"></div>
+      <button class="btn block" id="editPlan" type="button">✏️ 이 바구니를 가져와 내 금액으로 고치기</button>
+    </div>
+
+    <div class="card">
+      <h2>한눈에 보기</h2>
+      <div class="kpis" id="kpis"></div>
+      <div id="warns"></div>
+    </div>
+
+    <div class="card">
+      <h2>첫해 들어오는 돈 <span class="muted small">(지금 금리·배당률 그대로라면)</span></h2>
+      <div id="incomeBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>이렇게 나눠 넣는 순서 <span class="muted small">(흔히 쓰는 방법 · 공부용)</span></h2>
+      <ol class="steps" id="steps"></ol>
+    </div>
+  </section>
+
+  <!-- ✏️ 내 숫자 -->
+  <section id="tab-my" hidden>
+    <div class="card">
+      <h2>✏️ 내 숫자 넣기</h2>
+      <p class="small muted">넣으면 바로 계산되고 모든 탭에 함께 반영됩니다. 이 기기 안에만 저장됩니다. 모르는 칸은 비워 두세요.</p>
+      <div class="row2 tight">
+        <label class="fld">가진 돈 <span class="muted">(억 원)</span><input data-n="total" type="number" min="0.0001" step="any" inputmode="decimal"></label>
+        <label class="fld">지금 나이 <span class="muted">(살)</span><input data-n="age" type="number" min="15" max="100" inputmode="numeric" placeholder="비워도 됨"></label>
+        <label class="fld">매달 더 넣을 돈 <span class="muted">(만 원)</span><input data-n="add" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label class="fld">몇 살까지 넣나<input data-n="addTo" class="needage" data-ph="꺼내 쓰기 전까지" type="number" min="15" max="110" inputmode="numeric"></label>
+        <label class="fld">매달 꺼내 쓸 돈 <span class="muted">(만 원, 오늘 돈)</span><input data-n="wd" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label class="fld">몇 살부터 꺼내 쓰나<input data-n="wdFrom" class="needage" data-ph="지금부터" type="number" min="15" max="110" inputmode="numeric"></label>
+        <label class="fld">국민연금·다른 연금 <span class="muted">(한 달, 만 원)</span><input data-n="pen" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label class="fld">몇 살부터 받나<input data-n="penFrom" class="needage" data-ph="65살" type="number" min="15" max="110" inputmode="numeric"></label>
+        <label class="fld">목표 금액 <span class="muted">(억 원, 오늘 돈)</span><input data-n="goal" type="number" min="0" step="any" inputmode="decimal" placeholder="예: 15"></label>
+        <label class="fld">몇 년을 볼까 <span class="muted">(1~40년)</span><input data-n="horizon" type="number" min="1" max="40" inputmode="numeric"></label>
+      </div>
+      <p class="sayit" id="flowText"></p>
+    </div>
+
+    <div class="card">
+      <h2>내 숫자로 보면</h2>
+      <div class="chips" id="myPlans"></div>
+      <div class="kpis" id="myKpis" style="margin-top:10px" aria-live="polite"></div>
+      <div class="btnrow">
+        <button class="btn" type="button" data-go="fut">📈 앞으로 그림 보기</button>
+        <button class="btn" type="button" data-go="cmp">⚖️ 바구니 모두 견주기</button>
+      </div>
+    </div>
+
+    <div class="card" id="bCard">
+      <h2>🎚️ 내 바구니 <span class="muted small">(얼마씩 나눌까)</span></h2>
+      <div class="chips" id="bChips"></div>
+      <div class="row2">
+        <label class="fld">바구니 이름<input type="text" id="bName" maxlength="14" autocomplete="off"></label>
+        <label class="fld">다른 바구니에서 가져오기<select id="bFrom"></select></label>
+      </div>
+      <div class="chips" id="bUnit" style="margin-top:10px"></div>
+      <div id="bRows"></div>
+      <p class="sayit" id="bSum" aria-live="polite"></p>
+      <p class="small okc" id="bMsg" aria-live="polite"></p>
+      <div class="btnrow">
+        <button class="btn" type="button" id="bFit" hidden>합계 100%로 맞추기</button>
+        <button class="btn" type="button" id="bAdd">＋ 새 바구니</button>
+        <button class="btn" type="button" id="bClear">칸 비우기</button>
+        <button class="btn" type="button" id="bUndo" hidden>↩ 방금 것 되돌리기</button>
+        <button class="btn" type="button" id="bDel" hidden>이 바구니 지우기</button>
+      </div>
+      <details id="vsBox">
+      <summary><b>🔍 다른 바구니와 차이 보기</b></summary>
+      <div class="chips" id="vsChips"></div>
+      <div id="vsTable"></div>
+      <p class="small muted">+ 는 견줄 바구니보다 모자란 금액, - 는 더 많은 금액입니다. 사고팔라는 뜻이 아니라 차이를 보는 표입니다. 실제로 바꾸면 세금·수수료가 듭니다.</p>
+      </details>
+    </div>
+
+    <div class="card">
+      <details id="rateBox">
+        <summary><b>📊 금리·배당률·앞으로 수익률을 내 숫자로</b> <span class="small muted" id="rateState"></span></summary>
+        <p class="small muted">빈 칸은 회색으로 보이는 기본값을 씁니다. 예금 금리가 바뀌었거나, 내가 가진 상품 숫자를 알면 넣어 보세요.</p>
+        <h3>지금 한 해에 들어오는 이자·배당·월세</h3>
+        <div class="two2" id="yRows"></div>
+        <h3>앞으로 해마다 얼마나 오를까 <span class="muted small">(이자·배당·월세 합쳐서)</span></h3>
+        <p class="small muted">하나라도 넣으면 ‘앞으로’ 계산이 <b>✏️ 내 예상</b>으로 바뀝니다. 흔들리는 폭은 과거 기록을 그대로 씁니다.</p>
+        <div class="two2" id="tRows"></div>
+        <div class="row2"><label class="fld">세금·수수료로 해마다 빠지는 몫 <span class="muted">(%p)</span><input data-n="drag" type="number" min="0" max="5" step="any" inputmode="decimal"></label></div>
+        <button class="btn" type="button" id="rateReset" hidden>↺ 기본값으로 되돌리기</button>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>🧾 세금에 쓰는 내 숫자</h2>
+      <div class="row2">
+        <label class="fld">내 다른 소득 <span class="muted">(한 해, 만 원)</span><input data-n="other" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label class="fld spouse">배우자의 다른 소득 <span class="muted">(한 해, 만 원)</span><input data-n="other2" type="number" min="0" step="any" inputmode="decimal"></label>
+      </div>
+      <div class="chk"><input type="checkbox" id="split_my" data-c="split"><label for="split_my">부부가 반씩 나눠 가짐</label></div>
+      <div class="chk"><input type="checkbox" id="oneHome" data-c="oneHome"><label for="oneHome">월세 놓은 아파트가 부부의 유일한 집(기준시가 12억 이하)</label></div>
+      <p class="small muted">다른 소득 = 사업·근로소득에서 경비와 공제를 뺀 금액(종합소득세 신고서의 ‘과세표준’). 모르면 비슷하게 넣어도 흐름은 볼 수 있습니다.</p>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary><b>📤 다른 기기로 옮기기 · 처음으로</b></summary>
+        <p class="small muted">폰에서 넣은 숫자를 PC에서도 보고 싶을 때 씁니다. 복사한 글에는 내가 넣은 금액이 들어 있으니 남에게 보내지 마세요.</p>
+        <textarea id="mvBox" rows="3" aria-label="옮길 글" placeholder="복사를 누르거나, 다른 기기에서 복사한 글을 여기에 붙여 넣으세요"></textarea>
+        <div class="btnrow">
+          <button class="btn" type="button" id="mvCopy">내 숫자 복사</button>
+          <button class="btn" type="button" id="mvLoad">불러오기</button>
+          <button class="btn" type="button" id="mvReset">모두 처음으로</button>
+        </div>
+        <p class="small okc" id="mvMsg" aria-live="polite"></p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ⚖️ 비교 -->
+  <section id="tab-cmp" hidden>
+    <div class="card">
+      <h2 id="cmpHead">바구니 나란히</h2>
+      <p class="small muted">과거 = 2001년 1월~2026년 12월 실제 기록(원화, 해마다 1월에 비중을 다시 맞춤, 세금 빼기 전).</p>
+      <p class="small muted" id="cmpNote"></p>
+      <div class="scroll"><table class="cmp" id="cmpTable"></table></div>
+    </div>
+    <div class="card">
+      <h2>해마다 수익률 <span class="muted small">(원화 · %)</span></h2>
+      <div class="scroll"><table class="cmp yr" id="yrTable"></table></div>
+      <p class="small muted">빨강 = 오름, 파랑 = 내림. 2026년은 12월 24일 무렵까지.</p>
+    </div>
+    <div class="card">
+      <h2>무엇을 보고 고르나</h2>
+      <ul class="easy" id="cmpNotes"></ul>
+    </div>
+  </section>
+
+  <!-- 📈 앞으로 -->
+  <section id="tab-fut" hidden>
+    <div class="card">
+      <span class="lbl">바구니</span>
+      <div class="chips" id="futPlans"></div>
+      <span class="lbl" style="margin-top:10px">보는 눈</span>
+      <div class="chips" id="views"></div>
+      <p class="small muted" id="viewDesc"></p>
+      <span class="lbl" style="margin-top:10px">기간</span>
+      <div class="chips" id="horizons"></div>
+      <div class="row2">
+        <label class="fld">한 달 꺼내 쓸 돈 <span class="muted">(만 원, 오늘 돈)</span><input data-n="wd" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label class="fld">기간 직접 넣기 <span class="muted">(1~40년)</span><input data-n="horizon" type="number" min="1" max="40" inputmode="numeric"></label>
+      </div>
+      <p class="small" id="futFlow"></p>
+      <button class="btn block" type="button" data-go="my">✏️ 나이·더 넣을 돈·연금·수익률 고치기</button>
+    </div>
+    <div class="card">
+      <h2 id="futTitle">앞으로</h2>
+      <div class="kpis" id="futKpis"></div>
+      <div id="futWarn"></div>
+      <div class="chart" id="fan"></div>
+      <p class="small muted">진한 띠 = 4번 중 2번 들어가는 폭(25~75%), 옅은 띠 = 10번 중 8번(10~90%), 선 = 가운데 값. 모두 <b>오늘 돈 가치</b>(물가 뺀 값).</p>
+      <div class="scroll"><table class="cmp" id="futTable"></table></div>
+    </div>
+    <div class="card">
+      <h2>이 계산을 읽는 법</h2>
+      <ul class="easy">
+        <li>2001~2026년의 실제 해(26개)를 무작위로 뽑아 이어 붙이기를 2,000번 합니다. 주식·채권·환율·물가가 <b>같은 해에 함께 움직인 모양</b>이 그대로 들어갑니다.</li>
+        <li>‘조심스럽게’는 흔들림은 그대로 두고 평균만 낮춥니다. 최근 코스피·금·비트코인이 크게 오른 시기를 그대로 믿지 않으려는 것입니다.</li>
+        <li>‘돈이 버틴 비율’은 꺼내 쓸 돈을 넣었을 때 기간 끝까지 0원이 안 된 경우의 비율입니다. 생활비는 해마다 물가만큼 늘려 꺼내고, 연금을 넣었으면 그만큼 덜 꺼냅니다.</li>
+        <li>미래를 맞히는 숫자가 아닙니다. ‘이런 폭 안에서 움직일 수 있다’를 보는 도구입니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 🕰️ 과거 -->
+  <section id="tab-past" hidden>
+    <div class="card">
+      <span class="lbl">바구니</span>
+      <div class="chips" id="pastPlans"></div>
+      <span class="lbl" style="margin-top:10px">시작한 해</span>
+      <div class="chips" id="startYears"></div>
+    </div>
+    <div class="card">
+      <h2 id="pastTitle">과거</h2>
+      <div class="kpis" id="pastKpis"></div>
+      <div class="chart" id="pastChart"></div>
+      <p class="small muted">실선 = 고른 바구니, 점선 = 예금만. 원화·세금 빼기 전·달마다 값.</p>
+    </div>
+    <div class="card">
+      <h2>크게 흔들린 때</h2>
+      <p class="small muted">모든 바구니를 같은 두 달(달 끝)로 견줍니다. 바구니마다 가장 높았던 달은 조금 달라, 위의 ‘가장 크게 빠진 폭’과 다를 수 있습니다.</p>
+      <div class="scroll"><table class="cmp" id="crisisTable"></table></div>
+      <p class="small muted">달 마지막 값 기준이라 한 달 안의 바닥은 더 깊었을 수 있습니다.</p>
+    </div>
+  </section>
+
+  <!-- 🧱 자산 -->
+  <section id="tab-asset" hidden>
+    <div class="card">
+      <p class="small">자산 16가지의 <b>지금 숫자(2026년 12월)</b>, <b>2001~2026년 실제 성적</b>, 세금·보호·현금화를 한 장씩 정리했습니다. 표시: <span class="ck ok">✔ 확인</span> <span class="ck diff">≈ 출처마다 조금 다름</span> <span class="ck need">? 확인 필요</span></p>
+    </div>
+    <div id="assetCards"></div>
+  </section>
+
+  <!-- 🧾 세금 -->
+  <section id="tab-tax" hidden>
+    <div class="card">
+      <h2>금융소득 세금 계산기 <span class="muted small">(대략)</span></h2>
+      <div class="row2">
+        <label class="fld">한 해 이자+배당 <span class="muted">(만 원)</span><input data-n="fin" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label class="fld">다른 종합소득 과세표준 <span class="muted">(만 원, 사업·근로 등)</span><input data-n="other" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label class="fld spouse">배우자의 다른 종합소득 과세표준 <span class="muted">(만 원)</span><input data-n="other2" type="number" min="0" step="any" inputmode="decimal"></label>
+      </div>
+      <button class="btn" type="button" id="finFrom">지금 고른 바구니의 이자·배당 넣기</button>
+      <div class="chk"><input type="checkbox" id="split" data-c="split"><label for="split">부부가 반씩 나눠 가졌다면(각자 계산해 더함)</label></div>
+      <div id="taxOut"></div>
+      <p class="small muted">배당 가산(Gross-up)·배당세액공제·소득공제는 빼고 본 어림값입니다. 실제 신고는 세무사·홈택스로 확인하세요.</p>
+    </div>
+    <div class="card">
+      <h2>2026년 12월 현재 제도</h2>
+      <div id="rules"></div>
+    </div>
+    <div class="card">
+      <h2>10억이면 꼭 보는 세금 길목</h2>
+      <ul class="easy" id="taxTips"></ul>
+    </div>
+  </section>
+
+  <!-- ℹ️ 설명 -->
+  <section id="tab-info" hidden>
+    <div class="card">
+      <h2>이 앱은</h2>
+      <ul class="easy">
+        <li>AIA 달러연금 두 상품을 다른 곳과 <b>숫자로 견줘 보는 개인 공부용</b> 앱입니다. ‘10억 플랜’에 AIA 탭과 바구니를 더한 것입니다.</li>
+        <li><b>AIA생명이 만들거나 확인한 자료가 아닙니다.</b> 가입을 권하는 글도 아닙니다. 정확한 조건은 상품설명서와 약관을 보세요.</li>
+        <li>이 앱도, 만드는 데 쓴 AI(클로드·제미나이·챗GPT)도 투자 자문 자격이 없습니다. 실제 결정 전에는 은행·증권사·세무사와 상담하세요.</li>
+        <li>입력한 숫자는 이 기기 안에만 저장되고 어디로도 보내지 않습니다.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>세 AI가 함께 확인한 방법</h2>
+      <ol class="steps">
+        <li><b>AIA 숫자(12월 26일)</b>: 클로드가 안내장과 채널 글을 읽고, 제미나이가 세금·금리·환율을 찾고, 클로드가 법 해석·상품요약서·연준 발표를 직접 열어 확인. 챗GPT가 계산 코드를 검토해 찾은 10가지를 고침</li>
+        <li><b>제미나이</b>가 구글 검색으로 금리·세금·부동산·수익률 29개 질문의 숫자와 출처를 모음</li>
+        <li><b>챗GPT</b>가 같은 질문을 따로 검색 — 12월 25일에는 사용 한도에 걸려 일부만 확인. 남은 몫은 클로드가 직접 다시 검색</li>
+        <li><b>클로드</b>가 두 답을 견주고, 크게 갈리는 숫자(기준금리·코스피 흐름·종부세·ISA·코인 세금)를 다시 검색하고, 과거 기록은 원자료(FRED·야후·다모다란)로 직접 계산</li>
+        <li><b>12월 26일 다시 검토</b>: 제미나이가 두 번, 챗GPT가 한 번 계산 코드를 훑어 잘못을 짚고, 클로드가 하나씩 직접 돌려 맞는 것만 고침. 코인 세금(2029년부터)과 생산적금융 ISA(2027년부터)는 국가법령정보센터에 12월 22일 공포된 법 조문으로 확인</li>
+        <li>맞는 것은 ✔, 출처마다 조금 다른 것은 ≈(범위로 적음), 확정 못 한 것은 ? 로 표시</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>계산 방법</h2>
+      <ul class="easy" id="method"></ul>
+    </div>
+    <div class="card">
+      <h2>깃허브에서 참고한 것</h2>
+      <p class="small muted">코드를 가져오지 않고 계산 방법과 입력 칸 생각만 참고했습니다.</p>
+      <ul class="easy" id="refs"></ul>
+    </div>
+    <div class="card">
+      <h2>앱 정보</h2>
+      <p class="small" id="appInfo"></p>
+      <div id="updBox"></div>
+    </div>
+  </section>
+</main>
+<p class="foot">개인 공부용 · 가입·매수 추천 아님 · AIA생명 공식 자료 아님 · 숫자 기준일 2026-12-24 · 만든이 단디</p>
+
+<script src="updater.js"></script>
+<script src="js/data.js?v=0.1.0"></script>
+<script src="js/sim.js?v=0.1.0"></script>
+<script src="js/state.js?v=0.1.0"></script>
+<script src="js/aia.js?v=0.1.0"></script>
+<script src="js/aiaview.js?v=0.1.0"></script>
+<script src="js/app.js?v=0.1.0"></script>
+</body>
+</html>
